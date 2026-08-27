@@ -21,7 +21,7 @@
   --loading-background: var(--theme-color);
 }
 
-[theme='dark'] {
+:root[theme='dark'] {
   /* 背景颜色 */
   --background: #222222;
   /* 文字颜色 */

@@ -3,6 +3,15 @@
 
 <head>
   <meta charset="UTF-8" />
+  <script>
+    var mode = localStorage.getItem("theme") || "system";
+    var dark = window.matchMedia("(prefers-color-scheme: dark)");
+    var eff = mode === "system" ? (dark.matches ? "dark" : "light") : mode;
+    document.documentElement.setAttribute("theme", eff);
+    // 在 CSS 加载前预设背景色，避免深色主题下首屏闪白
+    document.documentElement.style.background =
+      eff === "dark" ? "#222222" : "#d0e8ff";
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- 网站icon -->
   <link rel="shortcut icon" type="image/x-icon" href="/src/favicon.ico" />

@@ -6,7 +6,7 @@
     <main-card></main-card>
   </main>
   <div class="reThemeBtn" @click="changeTheme">
-    {{ theme == "light" ? "🔆" : "🌙" }}
+    {{ { light: "☀️", dark: "🌙", system: "💻" }[theme] }}
   </div>
 </template>
 
@@ -15,33 +15,33 @@ import MainCard from "./views/MainCard.vue";
 import Loading from "./components/Loading.vue";
 import { onMounted, ref } from "vue";
 
-let theme = ref(localStorage.getItem("theme") || "light");
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+let theme = ref(localStorage.getItem("theme") || "system");
 let showLoading = ref(true);
 document.body.style.overflow = "hidden";
 
+const applyTheme = (mode) => {
+  let effective = mode === "system" ? (media.matches ? "dark" : "light") : mode;
+  document.documentElement.setAttribute("theme", effective);
+};
+
 onMounted(() => {
-  document.body.setAttribute("theme", theme.value);
+  applyTheme(theme.value);
   showLoading.value = false;
+  media.addEventListener("change", () => {
+    if (theme.value === "system") applyTheme("system");
+  });
   setTimeout(() => {
     document.body.style.overflow = "";
   }, 300);
 });
 
 const changeTheme = () => {
-  if (theme.value == "light") {
-    theme.value = "dark";
-    onTheme("dark");
-  } else {
-    theme.value = "light";
-    onTheme("light");
-  }
-
-  console.log(theme.value);
-};
-
-const onTheme = (theme) => {
-  document.body.setAttribute("theme", theme);
-  localStorage.setItem("theme", theme);
+  const next = { light: "dark", dark: "system", system: "light" }[theme.value];
+  theme.value = next;
+  applyTheme(next);
+  localStorage.setItem("theme", next);
 };
 </script>
 
